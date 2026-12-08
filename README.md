@@ -89,3 +89,18 @@ stateDiagram-v2
 Тайлбар: нэг зоос хийгээд сүүлчийн бохийг гаргахад машин `SOLD_OUT` болно, гэвч `hasCoin` нь `true` хэвээр үлдэнэ. Энэ нь Хэсэг B-ийн `ready_turnCrankWithLast_goesSoldOut` тестийн алдаатай ижил шалтгаантай.
 
 Хязгаар: хайлт зөвхөн гүн 5 хүртэл, эхний бохь 0, 1, 3, `refill(2)` нэг утгатай тул алдаа олдохгүй байсан бол ч инвариант үргэлж хадгалагдана гэж батлахгүй байсан. Харин энд сөрөг жишээ олдсон тул алдааны оршихуйг тодорхой нотолж байна.
+
+## D1. Регресс тест (алдааг засахаас өмнө)
+
+Хэсэг C-ийн checker-ийн олсон хамгийн богино сөрөг жишээг (эхний бохь = 1, дараалал `[insertCoin, turnCrank]`) `RegressionTest.lastGumball_clearsCoinFlag_i3` тест болгон тусад нь бичсэн. Тест нь `READY` төлөвөөс сүүлчийн бохийг гаргаад `SOLD_OUT` болсны дараа `hasCoin == false` эсэхийг шалгана (I3 инвариант).
+
+Алдааг засахаас өмнөх үр дүн (`results/regression-fail.txt`): Tests run: 17, Failures: 3, Errors: 0, Skipped: 0.
+
+| Тест | Үр дүн | Шалтгаан |
+|------|--------|----------|
+| `GumballMachineTest.ready_turnCrankWithLast_goesSoldOut` | FAIL | `hasCoin` expected false but was true |
+| `ExplorerTest.invariantsHoldUpToDepth5` | FAIL | 196 дараалал I3 зөрчсөн |
+| `RegressionTest.lastGumball_clearsCoinFlag_i3` | FAIL | `hasCoin` expected false but was true |
+| `GumballMachineTest` бусад 14 тест | PASS | - |
+
+Гурван уналт нь нэг л алдаанаас үүдэлтэй: сүүлчийн бохь гарч `SOLD_OUT` болоход `hasCoin` цэвэрлэгдэхгүй. Регресс тест нь энэ алдааг хамгийн жижиг, ойлгомжтой байдлаар тусгаарлаж өгснөөр засвар хийсний дараа ижил алдаа дахин гарахаас хамгаална.
