@@ -41,3 +41,29 @@ stateDiagram-v2
 ```
 
 `refill(n <= 0)` дурын төлөвт `false` буцаах бөгөөд юу ч өөрчлөхгүй.
+
+## B. Шилжилтийн 100% хамралттай тестүүд
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|----------|-------|-------|------------|-------------|
+| Э1 | [*] | new GumballMachine(n) | n > 0 | IDLE | `init_withGumballs_isIdle` |
+| Э2 | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | `init_withZero_isSoldOut` |
+| 1 | IDLE | insertCoin | - | READY | `idle_insertCoin_goesReady` |
+| 2 | IDLE | ejectCoin | - | IDLE | `idle_ejectCoin_isIgnored` |
+| 3 | IDLE | turnCrank | - | IDLE | `idle_turnCrank_isIgnored` |
+| 4 | IDLE | refill(n) | n > 0 | IDLE | `idle_refill_staysIdle` |
+| 5 | READY | insertCoin | - | READY | `ready_insertCoin_isRejected` |
+| 6 | READY | ejectCoin | - | IDLE | `ready_ejectCoin_goesIdle` |
+| 7 | READY | turnCrank | gumballs > 1 | IDLE | `ready_turnCrankWithMany_goesIdle` |
+| 8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `ready_turnCrankWithLast_goesSoldOut` |
+| 9 | READY | refill(n) | n > 0 | READY | `ready_refill_staysReady` |
+| 10 | SOLD_OUT | insertCoin | - | SOLD_OUT | `soldOut_insertCoin_isRejected` |
+| 11 | SOLD_OUT | ejectCoin | - | SOLD_OUT | `soldOut_ejectCoin_isIgnored` |
+| 12 | SOLD_OUT | turnCrank | - | SOLD_OUT | `soldOut_turnCrank_isIgnored` |
+| 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | `soldOut_refill_goesIdle` |
+
+Үр дүн (`results/mvn-test-B.txt`): Tests run: 15, Failures: 1, Errors: 0, Skipped: 0.
+
+`ready_turnCrankWithLast_goesSoldOut` тест улаан болсон: `hasCoin` assert дээр `expected: <false> but was: <true>`. Сүүлчийн бохь гарч SOLD_OUT болоход зоосны тэмдэглэгээ цэвэрлэгдэхгүй байгаа нь I3 инвариантыг зөрчиж байна.
+
+Ногоон 14 тест нь тухайн бэлтгэл, оролт дээр эдгээр шилжилт спецификацийн дагуу ажиллаж байгааг батална. Харин бүх боломжит event-ийн дараалал, бүх бохины тоон дээр инвариант хадгалагдана гэдгийг баталж чадахгүй.
